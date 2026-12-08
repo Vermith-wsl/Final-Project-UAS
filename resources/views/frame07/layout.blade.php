@@ -16,7 +16,19 @@
             <a href="{{ route('home') }}">Booking</a>
             <a href="{{ route('eticket.show') }}">E-Ticket</a>
             <a href="{{ route('gallery') }}">Galeri</a>
-            <a href="{{ route('admin.index') }}">Admin</a>
+
+            @auth
+                @if (auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.index') }}">Admin</a>
+                @endif
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-chrome">Logout ({{ auth()->user()->name }})</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Login</a>
+                <a href="{{ route('register') }}">Daftar</a>
+            @endauth
         </nav>
     </header>
 

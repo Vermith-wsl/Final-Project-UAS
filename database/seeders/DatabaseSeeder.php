@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -102,5 +104,23 @@ class DatabaseSeeder extends Seeder
             ['name' => 'All Raw Softfile + GIF Loop', 'category' => 'DIGITAL', 'price' => 30000, 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Tambah Waktu Sesi (+10 Menit)', 'category' => 'TIME', 'price' => 25000, 'created_at' => now(), 'updated_at' => now()],
         ]);
+
+        User::updateOrCreate(
+            ['email' => 'admin@frame07.id'],
+            [
+                'name' => 'Admin FRAME.07',
+                'password' => Hash::make('password123'),
+                'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'user@frame07.id'],
+            [
+                'name' => 'User FRAME.07',
+                'password' => Hash::make('password123'),
+                'role' => 'user',
+            ]
+        );
     }
 }
