@@ -1,132 +1,91 @@
 @extends('frame07.layout')
 
-@section('title', 'FRAME.07 // Reservasi Booth')
+@section('title', 'FRAME.07 // Admin Dashboard')
 
 @section('content')
 <section class="poster-card crimson-accent">
-    <h2>FRAME.07 PHOTOBOOTH STUDIO</h2>
-    <p class="brand-sub">Multi-cabang Y2K Chrome &amp; Crimson • Anti-Bentrok Jadwal • LDR Surprise Gift</p>
+    <h2>ADMIN PANEL // FRAME.07</h2>
+    <p class="brand-sub">Verifikasi Pembayaran • Check-In Studio • Kirim Link Galeri</p>
 </section>
 
 <section class="poster-card">
-    <h2>Filter Cabang</h2>
-    <div class="branch-filter">
-        <a href="{{ route('home') }}" class="btn btn-sm {{ is_null($selectedBranchId) ? 'btn-active' : 'btn-chrome' }}">Semua Cabang</a>
-        @foreach ($branches as $branch)
-            <a href="{{ route('home', ['branch_id' => $branch->id]) }}"
-               class="btn btn-sm {{ $selectedBranchId === $branch->id ? 'btn-active' : 'btn-chrome' }}">
-                {{ $branch->city }} — {{ $branch->name }}
-            </a>
-        @endforeach
-    </div>
-</section>
-
-<section class="poster-card">
-    <h2>Katalog Booth Tersedia</h2>
-    <div class="grid-3">
-        @foreach ($studios as $studio)
-            <div class="booth-card">
-                <div>
-                    <div class="booth-code">{{ $studio->code }} • {{ $studio->branch->city ?? '' }}</div>
-                    <h3>{{ $studio->theme_name }}</h3>
-                    <p>{{ $studio->vibe_desc }}</p>
-                </div>
-                <div class="booth-meta">
-                    <span>Max {{ $studio->capacity }} org • {{ $studio->duration_minutes }} mnt</span>
-                    <strong>Rp {{ number_format($studio->base_price, 0, ',', '.') }}</strong>
-                </div>
-            </div>
-        @endforeach
-    </div>
-</section>
-
-<section class="poster-card crimson-accent">
-    <h2>Form Reservasi</h2>
-    <form action="{{ route('bookings.store') }}" method="POST" class="form-grid">
+    <h3>Check-In Kode Booking</h3>
+    <form action="{{ route('admin.checkin') }}" method="POST" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
         @csrf
-
-        <div>
-            <label for="customer_name">Nama Pemesan</label>
-            <input type="text" id="customer_name" name="customer_name" value="{{ old('customer_name') }}" required>
-        </div>
-
-        <div>
-            <label for="customer_phone">No. WhatsApp / HP</label>
-            <input type="text" id="customer_phone" name="customer_phone" value="{{ old('customer_phone') }}" required>
-        </div>
-
-        <div>
-            <label for="studio_id">Pilih Booth</label>
-            <select id="studio_id" name="studio_id" required>
-                <option value="">-- Pilih Booth --</option>
-                @foreach ($studios as $studio)
-                    <option value="{{ $studio->id }}" {{ old('studio_id') == $studio->id ? 'selected' : '' }}>
-                        [{{ $studio->branch->city ?? '' }}] {{ $studio->code }} - {{ $studio->theme_name }} (Rp {{ number_format($studio->base_price, 0, ',', '.') }})
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <label for="package_label">Paket Sesi</label>
-            <select id="package_label" name="package_label" required>
-                @foreach ($packages as $label => $price)
-                    <option value="{{ $label }}" {{ old('package_label') == $label ? 'selected' : '' }}>
-                        {{ $label }} (+Rp {{ number_format($price, 0, ',', '.') }})
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <label for="session_date">Tanggal Sesi</label>
-            <input type="date" id="session_date" name="session_date" value="{{ old('session_date', date('Y-m-d')) }}" required>
-        </div>
-
-        <div>
-            <label for="session_slot">Slot Jam (Anti-Bentrok)</label>
-            <select id="session_slot" name="session_slot" required>
-                @foreach ($slots as $slot)
-                    <option value="{{ $slot }}" {{ old('session_slot') == $slot ? 'selected' : '' }}>
-                        {{ $slot }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="full-width">
-            <label>Add-On Tambahan</label>
-            <div class="addons-list">
-                @foreach ($addons as $addon)
-                    <div class="addon-item">
-                        <span>{{ $addon->name }} <strong>(Rp {{ number_format($addon->price, 0, ',', '.') }})</strong></span>
-                        <input type="number" name="addon_qty[{{ $addon->id }}]" min="0" max="10"
-                               value="{{ old('addon_qty.' . $addon->id, 0) }}" class="qty-input">
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        <div class="full-width ldr-box">
-            <label class="checkbox-label">
-                <input type="checkbox" name="is_ldr_gift" value="1" {{ old('is_ldr_gift') ? 'checked' : '' }}>
-                Aktifkan Mode LDR Surprise Gift
-            </label>
-            <div class="form-grid mt-2">
-                <div>
-                    <label for="recipient_name">Nama Penerima Kejutan</label>
-                    <input type="text" id="recipient_name" name="recipient_name" value="{{ old('recipient_name') }}">
-                </div>
-                <div>
-                    <label for="surprise_message">Pesan Kejutan</label>
-                    <input type="text" id="surprise_message" name="surprise_message" value="{{ old('surprise_message') }}">
-                </div>
-            </div>
-        </div>
-
-        <div class="full-width">
-            <button type="submit" class="btn">Buat Reservasi &amp; Dapatkan E-Ticket</button>
-        </div>
+        <input type="text" name="booking_code" placeholder="Masukkan Kode Booking (contoh: F07-XXXXXX)" required style="flex:1; min-width:220px;">
+        <button type="submit" class="btn">CHECK-IN SEKARANG</button>
     </form>
+</section>
+
+<section class="poster-card">
+    <h3>Daftar Semua Reservasi ({{ $bookings->count() }})</h3>
+    <div style="overflow-x:auto; margin-top:12px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Pemesan</th>
+                    <th>Booth &amp; Jadwal</th>
+                    <th>Total</th>
+                    <th>Bukti Bayar</th>
+                    <th>Status</th>
+                    <th>Aksi Admin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($bookings as $booking)
+                    <tr>
+                        <td class="mono"><strong>{{ $booking->booking_code }}</strong></td>
+                        <td>
+                            {{ $booking->customer_name }}<br>
+                            <small>{{ $booking->customer_phone }}</small>
+                            @if ($booking->is_ldr_gift)
+                                <br><span class="badge badge-warn">LDR Gift: {{ $booking->recipient_name }}</span>
+                            @endif
+                        </td>
+                        <td>
+                            {{ $booking->studio->code ?? '-' }} ({{ $booking->studio->branch->city ?? '-' }})<br>
+                            <small>{{ optional($booking->session_date)->format('d M Y') }} • {{ $booking->session_slot }}</small>
+                        </td>
+                        <td>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
+                        <td>
+                            @if ($booking->payment_proof)
+                                <a href="{{ asset('storage/' . $booking->payment_proof) }}" target="_blank" class="btn btn-sm btn-chrome">Lihat Bukti</a>
+                            @else
+                                <span style="opacity:0.6;">Belum upload</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($booking->status === 'confirmed' || $booking->status === 'completed')
+                                <span class="badge badge-ok">{{ strtoupper($booking->status) }}</span>
+                            @elseif ($booking->status === 'checked_in')
+                                <span class="badge badge-ok">CHECKED IN</span>
+                            @else
+                                <span class="badge badge-warn">{{ strtoupper(str_replace('_', ' ', $booking->status)) }}</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($booking->status === 'waiting_verification' || $booking->status === 'pending_payment')
+                                <form action="{{ route('admin.confirm', $booking) }}" method="POST" style="margin-bottom:6px;">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm">Confirm Bayar</button>
+                                </form>
+                            @endif
+
+                            <form action="{{ route('admin.gallery', $booking) }}" method="POST" style="display:flex; gap:4px; align-items:center;">
+                                @csrf
+                                <input type="url" name="photo_gallery_url" value="{{ $booking->photo_gallery_url }}" placeholder="https://link-galeri..." required style="min-width:140px; padding:4px 8px;">
+                                <button type="submit" class="btn btn-sm btn-chrome">Simpan Galeri</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" style="text-align:center; opacity:0.7;">Belum ada data booking.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </section>
 @endsection
